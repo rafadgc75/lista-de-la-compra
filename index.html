@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -12,10 +13,12 @@
 <title>Lista de la Compra</title>
 <style>
 :root{--green:#176b55;--pale:#eaf4ef;--ink:#17231f;--muted:#6b7771;--line:#e4eae6;--bg:#f6f8f6}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:var(--green);color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}
 header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:24px;margin:0;font-weight:750}header p{margin:8px 0 0;color:#dcece5;font-size:14px}
+h1{font-size:24px;margin:0;font-weight:750}
+header p{margin:8px 0 0;color:#dcece5;font-size:14px}
 main{max-width:760px;margin:auto;padding:16px 14px 100px}
 .tabs{display:flex;gap:8px;margin:0 0 15px}
 .tab{border:1px solid var(--line);background:white;border-radius:999px;padding:10px 15px;font-weight:650;color:var(--muted)}
@@ -26,47 +29,134 @@ h2{font-size:17px;margin:0 0 12px}
 input,select{font:inherit;border:1px solid #dce4de;border-radius:11px;padding:12px;background:white;min-width:0}
 input[type=search]{flex:1}
 button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:11px 14px;font-weight:650}
-.primary{background:var(--green);color:white}.soft{background:var(--pale);color:var(--green)}.danger{background:#fff0ee;color:#a33}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--green);color:white}
+.soft{background:var(--pale);color:var(--green)}
+.danger{background:#fff0ee;color:#a33}
 .categories{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .cat{padding:12px;text-align:left;background:#f7faf8;border:1px solid var(--line);color:var(--ink);border-radius:13px}
-.cat strong{display:block;font-size:14px}.cat span{font-size:12px;color:var(--muted)}
+.cat strong{display:block;font-size:14px}
+.cat span{font-size:12px;color:var(--muted)}
 .product-list{display:grid;gap:7px;margin-top:12px}
 .product{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eff2ef}
 .product:last-child{border-bottom:0}
 .product input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}
-.product .name{flex:1}.product small{display:block;color:var(--muted);font-size:12px}
+.product .name{flex:1}
+.product small{display:block;color:var(--muted);font-size:12px}
 .qty{width:72px;padding:8px;text-align:center}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:15px 0 6px}
-.section-title h3{font-size:15px;margin:0}.count{font-size:12px;color:var(--muted)}
+.section-title h3{font-size:15px;margin:0}
+.count{font-size:12px;color:var(--muted)}
 .empty{color:var(--muted);text-align:center;padding:24px 8px}
-.formrow{display:flex;gap:8px;flex-wrap:wrap}.formrow input{flex:1}
+.formrow{display:flex;gap:8px;flex-wrap:wrap}
+.formrow input{flex:1}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;backdrop-filter:blur(10px)}
 .bottom button{width:min(720px,100%);padding:14px}
 .note{font-size:12px;color:var(--muted);line-height:1.45}
 .hidden{display:none!important}
+.family-code{font-size:21px;font-weight:750;letter-spacing:2px;word-break:break-all;margin:12px 0}
+.status{font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
 @media(min-width:600px){.categories{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
-<header><div class="top"><h1>🛒 Lista de la Compra</h1><span>🏠</span></div><p>Todo lo que falta en casa, organizado por secciones.</p></header>
+<header>
+<div class="top"><h1>🛒 Lista de la Compra</h1><span>🏠</span></div>
+<p>Todo lo que falta en casa, organizado por secciones.</p>
+</header>
+
 <main>
-<div class="tabs"><button class="tab active" id="tab-list">Mi lista</button><button class="tab" id="tab-catalog">Catálogo</button></div>
+<section class="panel" id="family-panel">
+<h2>👨‍👩‍👧‍👦 Tu familia</h2>
+<div id="family-setup">
+<p>Para compartir la lista, crea una familia o introduce el código que te han facilitado.</p>
+<button class="primary" id="create-family">Crear familia</button>
+<div style="height:14px"></div>
+<div class="formrow">
+<input id="join-code" placeholder="Código familiar" maxlength="16" autocomplete="off">
+<button class="soft" id="join-family">Unirse</button>
+</div>
+</div>
+<div id="family-connected" class="hidden">
+<p>Este dispositivo está conectado a tu lista familiar.</p>
+<div id="family-code-area" class="hidden">
+<p class="note">Comparte este código con el otro miembro de la familia:</p>
+<div class="family-code" id="family-code"></div>
+<button class="soft" id="copy-code">Copiar código</button>
+</div>
+<div class="status" id="sync-status">Conectado.</div>
+</div>
+<div class="status" id="family-message" role="status"></div>
+</section>
+
+<div id="app-area" class="hidden">
+<div class="tabs">
+<button class="tab active" id="tab-list">Mi lista</button>
+<button class="tab" id="tab-catalog">Catálogo</button>
+</div>
+
 <section id="list-view">
-<div class="panel"><div class="section-title"><h2>Tu compra</h2><span class="count" id="summary">0 productos</span></div><div id="shopping-list"><div class="empty">Todavía no has añadido productos.<br>Entra en Catálogo y selecciona lo que falta.</div></div></div>
-<div class="panel"><h2>Añadir algo que no está en el catálogo</h2><div class="formrow"><input id="quick-name" placeholder="Nombre del producto"><select id="quick-cat"></select><button class="primary" id="quick-add">Añadir</button></div></div>
+<div class="panel">
+<div class="section-title"><h2>Tu compra</h2><span class="count" id="summary">0 productos</span></div>
+<div id="shopping-list"><div class="empty">Todavía no has añadido productos.<br>Entra en Catálogo y selecciona lo que falta.</div></div>
+</div>
+<div class="panel">
+<h2>Añadir algo que no está en el catálogo</h2>
+<div class="formrow">
+<input id="quick-name" placeholder="Nombre del producto">
+<select id="quick-cat"></select>
+<button class="primary" id="quick-add">Añadir</button>
+</div>
+</div>
 </section>
+
 <section id="catalog-view" class="hidden">
-<div class="panel"><h2>Buscar productos</h2><div class="searchrow"><input type="search" id="search" placeholder="Ej. leche, detergente, arroz…"><button class="soft" id="clear-search">Limpiar</button></div></div>
+<div class="panel">
+<h2>Buscar productos</h2>
+<div class="searchrow">
+<input type="search" id="search" placeholder="Ej. leche, detergente, arroz…">
+<button class="soft" id="clear-search">Limpiar</button>
+</div>
+</div>
 <div id="catalog"></div>
-<div class="panel"><h2>Crear un producto</h2><div class="formrow"><input id="new-name" placeholder="Nombre"><select id="new-cat"></select><button class="primary" id="create-product">Guardar</button></div></div>
+<div class="panel">
+<h2>Crear un producto</h2>
+<div class="formrow">
+<input id="new-name" placeholder="Nombre">
+<select id="new-cat"></select>
+<button class="primary" id="create-product">Guardar</button>
+</div>
+</div>
 </section>
-<p class="note">Versión inicial de prueba: los datos se guardan en este dispositivo. La sincronización entre los dos iPhone y el acceso mediante código familiar se conectarán en la siguiente fase.</p>
+
+<p class="note">La lista se guarda en la nube y se comparte con los dispositivos de tu familia.</p>
+</div>
 </main>
-<div class="bottom"><button class="primary" id="reset-week">Finalizar compra / preparar nueva semana</button></div>
+
+<div class="bottom hidden" id="bottom-bar">
+<button class="primary" id="reset-week">Finalizar compra / preparar nueva semana</button>
+</div>
+
 <script>
+const SUPABASE_URL = "https://pipdyqmhhqiibyzecejx.supabase.com";
+const SUPABASE_KEY = "sb_publishable_rbwtXgyyFrWhUBcUi1h19g_OE8q8x9m";
+
 const categories = [
-["Frutas y verduras","🍎"],["Carnicería y pescadería","🥩"],["Lácteos y huevos","🥛"],["Panadería","🥖"],["Pasta, arroz y cereales","🍝"],["Conservas y legumbres","🥫"],["Congelados","🧊"],["Desayuno y café","☕"],["Bebidas","🥤"],["Aceites, salsas y especias","🫒"],["Limpieza","🧽"],["Higiene personal","🧴"],["Hogar y otros","🏠"]
+["Frutas y verduras","🍎"],
+["Carnicería y pescadería","🥩"],
+["Lácteos y huevos","🥛"],
+["Panadería","🥖"],
+["Pasta, arroz y cereales","🍝"],
+["Conservas y legumbres","🥫"],
+["Congelados","🧊"],
+["Desayuno y café","☕"],
+["Bebidas","🥤"],
+["Aceites, salsas y especias","🫒"],
+["Limpieza","🧽"],
+["Higiene personal","🧴"],
+["Hogar y otros","🏠"]
 ];
+
 const initial = [
 ["Manzanas","Frutas y verduras"],["Plátanos","Frutas y verduras"],["Naranjas","Frutas y verduras"],["Tomates","Frutas y verduras"],["Lechuga","Frutas y verduras"],["Patatas","Frutas y verduras"],["Cebollas","Frutas y verduras"],["Zanahorias","Frutas y verduras"],["Pimientos","Frutas y verduras"],["Aguacates","Frutas y verduras"],["Limones","Frutas y verduras"],
 ["Pollo","Carnicería y pescadería"],["Carne picada","Carnicería y pescadería"],["Filetes de ternera","Carnicería y pescadería"],["Pavo","Carnicería y pescadería"],["Merluza","Carnicería y pescadería"],["Salmón","Carnicería y pescadería"],["Atún fresco","Carnicería y pescadería"],
@@ -82,41 +172,301 @@ const initial = [
 ["Gel de ducha","Higiene personal"],["Champú","Higiene personal"],["Pasta de dientes","Higiene personal"],["Papel higiénico","Higiene personal"],["Desodorante","Higiene personal"],["Jabón de manos","Higiene personal"],
 ["Pilas","Hogar y otros"],["Papel de aluminio","Hogar y otros"],["Film transparente","Hogar y otros"]
 ].map((x,i)=>({id:i+1,name:x[0],cat:x[1]}));
-let products = JSON.parse(localStorage.getItem("products")||"null") || initial;
-let selected = JSON.parse(localStorage.getItem("selected")||"{}");
-let checked = JSON.parse(localStorage.getItem("checked")||"{}");
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("products",JSON.stringify(products));localStorage.setItem("selected",JSON.stringify(selected));localStorage.setItem("checked",JSON.stringify(checked));}
-function fillCats(){["quick-cat","new-cat"].forEach(id=>$(id).innerHTML=categories.map(c=>`<option>${c[0]}</option>`).join(""))}
-function switchTab(which){$("list-view").classList.toggle("hidden",which!=="list");$("catalog-view").classList.toggle("hidden",which!=="catalog");$("tab-list").classList.toggle("active",which==="list");$("tab-catalog").classList.toggle("active",which==="catalog");if(which==="list")renderList();else renderCatalog()}
-function renderCatalog(){
- const q=$("search").value.toLowerCase();
- $("catalog").innerHTML=categories.map(([cat,emoji])=>{
- const items=products.filter(p=>p.cat===cat&&p.name.toLowerCase().includes(q));
- if(!items.length)return "";
- return `<div class="panel"><h2>${emoji} ${cat}</h2><div class="product-list">${items.map(p=>`<label class="product"><input type="checkbox" data-id="${p.id}" ${selected[p.id]?"checked":""}><span class="name">${esc(p.name)}</span><button class="soft" data-add="${p.id}">${selected[p.id]?"En lista":"Añadir"}</button></label>`).join("")}</div></div>`;
- }).join("")||'<div class="panel empty">No se han encontrado productos.</div>';
- $("catalog").querySelectorAll("[data-id]").forEach(el=>el.addEventListener("change",()=>{selected[el.dataset.id]=el.checked;if(!el.checked)delete selected[el.dataset.id];save();renderCatalog()}));
- $("catalog").querySelectorAll("[data-add]").forEach(el=>el.addEventListener("click",()=>{selected[el.dataset.add]=true;save();renderCatalog()}));
+
+const $ = id => document.getElementById(id);
+let products = JSON.parse(localStorage.getItem("products") || "null") || initial;
+let selected = JSON.parse(localStorage.getItem("selected") || "{}");
+let checked = JSON.parse(localStorage.getItem("checked") || "{}");
+
+let token = localStorage.getItem("familyToken") || "";
+let familyCode = localStorage.getItem("familyCode") || "";
+let revision = -1;
+let familyReady = false;
+let saveTimer = null;
+let saving = false;
+
+function message(text) {
+  $("family-message").textContent = text;
 }
-function renderList(){
- const items=products.filter(p=>selected[p.id]);
- $("summary").textContent=`${items.length} productos`;
- $("shopping-list").innerHTML=items.length?categories.map(([cat,emoji])=>{
- const group=items.filter(p=>p.cat===cat);if(!group.length)return "";
- return `<div class="section-title"><h3>${emoji} ${cat}</h3><span class="count">${group.filter(p=>checked[p.id]).length}/${group.length}</span></div><div class="product-list">${group.map(p=>`<label class="product"><input type="checkbox" data-check="${p.id}" ${checked[p.id]?"checked":""}><span class="name" style="${checked[p.id]?"text-decoration:line-through;color:#89938d":""}">${esc(p.name)}</span><input class="qty" data-qty="${p.id}" aria-label="Cantidad" placeholder="Cant." value="${esc(selected[p.id]||"")}"></label>`).join("")}</div>`;
- }).join(""):'<div class="empty">Todavía no has añadido productos.<br>Entra en Catálogo y selecciona lo que falta.</div>';
- $("shopping-list").querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",()=>{checked[el.dataset.check]=el.checked;save();renderList()}));
- $("shopping-list").querySelectorAll("[data-qty]").forEach(el=>el.addEventListener("change",()=>{selected[el.dataset.qty]=el.value||true;save()}));
+
+function localSave() {
+  localStorage.setItem("products",JSON.stringify(products));
+  localStorage.setItem("selected",JSON.stringify(selected));
+  localStorage.setItem("checked",JSON.stringify(checked));
 }
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function addProduct(name,cat){name=name.trim();if(!name)return;const found=products.find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.cat===cat);if(found)selected[found.id]=true;else{const id=Math.max(0,...products.map(p=>Number(p.id)||0))+1;products.push({id,name,cat});selected[id]=true;}save();renderList()}
-$("tab-list").onclick=()=>switchTab("list");$("tab-catalog").onclick=()=>switchTab("catalog");
-$("search").oninput=renderCatalog;$("clear-search").onclick=()=>{$("search").value="";renderCatalog()};
-$("quick-add").onclick=()=>{addProduct($("quick-name").value,$("quick-cat").value);$("quick-name").value=""};
-$("create-product").onclick=()=>{const n=$("new-name").value.trim();if(n){addProduct(n,$("new-cat").value);$("new-name").value="";switchTab("list")}};
-$("reset-week").onclick=()=>{if(confirm("¿Has terminado la compra? Se vaciará la lista y se conservará el catálogo.")){selected={};checked={};save();renderList();switchTab("list")}};
-fillCats();renderList();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+
+function appData() {
+  return {products,selected,checked};
+}
+
+function applyData(data) {
+  if (!data || typeof data !== "object") return;
+  if (Array.isArray(data.products)) products = data.products;
+  if (data.selected && typeof data.selected === "object") selected = data.selected;
+  if (data.checked && typeof data.checked === "object") checked = data.checked;
+  localSave();
+  renderList();
+  renderCatalog();
+}
+
+async function rpc(name,args={}) {
+  const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + name,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer " + SUPABASE_KEY
+    },
+    body:JSON.stringify(args)
+  });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) {
+    throw new Error(result.message || result.details || "Error de conexión con Supabase");
+  }
+  return result;
+}
+
+function showConnected() {
+  familyReady = true;
+  $("family-setup").classList.add("hidden");
+  $("family-connected").classList.remove("hidden");
+  $("app-area").classList.remove("hidden");
+  $("bottom-bar").classList.remove("hidden");
+  if (familyCode) {
+    $("family-code").textContent = familyCode;
+    $("family-code-area").classList.remove("hidden");
+  }
+}
+
+async function createFamily() {
+  $("create-family").disabled = true;
+  message("Creando tu familia...");
+  try {
+    const result = await rpc("create_shopping_family");
+    token = result.token;
+    familyCode = result.code;
+    localStorage.setItem("familyToken",token);
+    localStorage.setItem("familyCode",familyCode);
+    const saved = await rpc("save_shopping_data",{
+      p_token:token,
+      p_data:appData()
+    });
+    revision = saved.revision;
+    showConnected();
+    $("sync-status").textContent = "Familia creada. Comparte el código con el otro móvil.";
+    message("Familia creada correctamente.");
+  } catch(error) {
+    message("No se pudo crear la familia: " + error.message);
+    $("create-family").disabled = false;
+  }
+}
+
+async function joinFamily() {
+  const code = $("join-code").value.trim().toLowerCase();
+  if (!/^[0-9a-f]{16}$/.test(code)) {
+    message("Introduce un código familiar válido de 16 caracteres.");
+    return;
+  }
+  $("join-family").disabled = true;
+  message("Comprobando el código...");
+  try {
+    const result = await rpc("join_shopping_family",{p_code:code});
+    token = result.token;
+    familyCode = "";
+    localStorage.setItem("familyToken",token);
+    localStorage.removeItem("familyCode");
+    revision = result.revision;
+    applyData(result.data);
+    showConnected();
+    $("family-code-area").classList.add("hidden");
+    $("sync-status").textContent = "Conectado a la lista familiar.";
+    message("Te has unido correctamente.");
+  } catch(error) {
+    message("No se pudo unir: " + error.message);
+  } finally {
+    $("join-family").disabled = false;
+  }
+}
+
+async function loadFamily() {
+  try {
+    const result = await rpc("get_shopping_data",{p_token:token});
+    revision = result.revision;
+    applyData(result.data);
+    showConnected();
+    $("sync-status").textContent = "Lista familiar sincronizada.";
+  } catch(error) {
+    message("No se pudo recuperar la lista: " + error.message);
+  }
+}
+
+async function saveRemote() {
+  if (!familyReady || !token || saving) return;
+  saving = true;
+  try {
+    const result = await rpc("save_shopping_data",{
+      p_token:token,
+      p_data:appData()
+    });
+    revision = result.revision;
+    $("sync-status").textContent = "Cambios guardados.";
+  } catch(error) {
+    $("sync-status").textContent = "Error al guardar. Comprueba tu conexión.";
+    console.error(error);
+  } finally {
+    saving = false;
+  }
+}
+
+function save() {
+  localSave();
+  if (!familyReady) return;
+  clearTimeout(saveTimer);
+ saveTimer = setTimeout(() => {
+  saveTimer = null;
+  saveRemote();
+}, 500);
+}
+
+async function refreshRemote() {
+  if (!familyReady || saving || saveTimer) return;
+  try {
+    const result = await rpc("get_shopping_data",{p_token:token});
+    if (result.revision > revision) {
+      revision = result.revision;
+      applyData(result.data);
+      $("sync-status").textContent = "Lista actualizada desde el otro dispositivo.";
+    }
+  } catch(error) {
+    $("sync-status").textContent = "No se ha podido actualizar la lista.";
+  }
+}
+
+function fillCats() {
+  ["quick-cat","new-cat"].forEach(id=>{
+    $(id).innerHTML = categories.map(c=>`<option>${c[0]}</option>`).join("");
+  });
+}
+
+function switchTab(which) {
+  $("list-view").classList.toggle("hidden",which!=="list");
+  $("catalog-view").classList.toggle("hidden",which!=="catalog");
+  $("tab-list").classList.toggle("active",which==="list");
+  $("tab-catalog").classList.toggle("active",which==="catalog");
+  if (which==="list") renderList();
+  else renderCatalog();
+}
+
+function renderCatalog() {
+  const q = $("search").value.toLowerCase();
+  $("catalog").innerHTML = categories.map(([cat,emoji])=>{
+    const items = products.filter(p=>p.cat===cat && p.name.toLowerCase().includes(q));
+    if (!items.length) return "";
+    return `<div class="panel"><h2>${emoji} ${cat}</h2><div class="product-list">${items.map(p=>`<label class="product"><input type="checkbox" data-id="${p.id}" ${selected[p.id]?"checked":""}><span class="name">${esc(p.name)}</span><button class="soft" data-add="${p.id}">${selected[p.id]?"En lista":"Añadir"}</button></label>`).join("")}</div></div>`;
+  }).join("") || '<div class="panel empty">No se han encontrado productos.</div>';
+
+  $("catalog").querySelectorAll("[data-id]").forEach(el=>el.addEventListener("change",()=>{
+    selected[el.dataset.id]=el.checked;
+    if (!el.checked) delete selected[el.dataset.id];
+    save();
+    renderCatalog();
+  }));
+
+  $("catalog").querySelectorAll("[data-add]").forEach(el=>el.addEventListener("click",()=>{
+    selected[el.dataset.add]=true;
+    save();
+    renderCatalog();
+  }));
+}
+
+function renderList() {
+  const items = products.filter(p=>selected[p.id]);
+  $("summary").textContent = `${items.length} productos`;
+  $("shopping-list").innerHTML = items.length ? categories.map(([cat,emoji])=>{
+    const group = items.filter(p=>p.cat===cat);
+    if (!group.length) return "";
+    return `<div class="section-title"><h3>${emoji} ${cat}</h3><span class="count">${group.filter(p=>checked[p.id]).length}/${group.length}</span></div><div class="product-list">${group.map(p=>`<label class="product"><input type="checkbox" data-check="${p.id}" ${checked[p.id]?"checked":""}><span class="name" style="${checked[p.id]?"text-decoration:line-through;color:#89938d":""}">${esc(p.name)}</span><input class="qty" data-qty="${p.id}" aria-label="Cantidad" placeholder="Cant." value="${esc(selected[p.id]===true?"":selected[p.id]||"")}"></label>`).join("")}</div>`;
+  }).join("") : '<div class="empty">Todavía no has añadido productos.<br>Entra en Catálogo y selecciona lo que falta.</div>';
+
+  $("shopping-list").querySelectorAll("[data-check]").forEach(el=>el.addEventListener("change",()=>{
+    checked[el.dataset.check]=el.checked;
+    save();
+    renderList();
+  }));
+
+  $("shopping-list").querySelectorAll("[data-qty]").forEach(el=>el.addEventListener("change",()=>{
+    selected[el.dataset.qty]=el.value || true;
+    save();
+  }));
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function addProduct(name,cat) {
+  name=name.trim();
+  if (!name) return;
+  const found=products.find(p=>p.name.toLowerCase()===name.toLowerCase()&&p.cat===cat);
+  if (found) selected[found.id]=true;
+  else {
+    const id=Math.max(0,...products.map(p=>Number(p.id)||0))+1;
+    products.push({id,name,cat});
+    selected[id]=true;
+  }
+  save();
+  renderList();
+}
+
+$("create-family").onclick=createFamily;
+$("join-family").onclick=joinFamily;
+$("copy-code").onclick=async()=>{
+  try {
+    await navigator.clipboard.writeText(familyCode);
+    message("Código copiado.");
+  } catch(error) {
+    message("No se pudo copiar. Selecciona el código y cópialo manualmente.");
+  }
+};
+
+$("tab-list").onclick=()=>switchTab("list");
+$("tab-catalog").onclick=()=>switchTab("catalog");
+$("search").oninput=renderCatalog;
+$("clear-search").onclick=()=>{$("search").value="";renderCatalog()};
+$("quick-add").onclick=()=>{
+  addProduct($("quick-name").value,$("quick-cat").value);
+  $("quick-name").value="";
+};
+$("create-product").onclick=()=>{
+  const n=$("new-name").value.trim();
+  if (n) {
+    addProduct(n,$("new-cat").value);
+    $("new-name").value="";
+    switchTab("list");
+  }
+};
+$("reset-week").onclick=()=>{
+  if (confirm("¿Has terminado la compra? Se vaciará la lista y se conservará el catálogo.")) {
+    selected={};
+    checked={};
+    save();
+    renderList();
+    switchTab("list");
+  }
+};
+
+fillCats();
+renderList();
+
+if (token) {
+  loadFamily();
+}
+
+setInterval(refreshRemote,5000);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
 </script>
-</body></html>
+</body>
+</html>

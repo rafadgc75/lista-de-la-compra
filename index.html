@@ -371,7 +371,7 @@ function renderCatalog() {
   $("catalog").innerHTML = categories.map(([cat,emoji])=>{
     const items = products.filter(p=>p.cat===cat && p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"es",{sensitivity:"base"}));
     if (!items.length) return "";
-    return `<div class="panel"><h2>${emoji} ${cat}</h2><div class="product-list">${items.map(p=>`<label class="product"><input type="checkbox" data-id="${p.id}" ${selected[p.id]?"checked":""}><span class="name">${esc(p.name)}</span><button class="soft" data-add="${p.id}">${selected[p.id]?"En lista":"Añadir"}</button></label>`).join("")}</div></div>`;
+    return `<div class="panel"><h2>${emoji} ${cat}</h2><div class="product-list">${items.map(p=>`<label class="product"><input type="checkbox" data-id="${p.id}" ${selected[p.id]?"checked":""}><span class="name">${esc(p.name)}</span><button class="soft" data-add="${p.id}">${selected[p.id]?"En lista":"Añadir"}</button>${Number(p.id)>initial.length?`<button class="soft" data-delete="${p.id}" type="button">Eliminar</button>`:""}</label>`).join("")}</div></div>`;
   }).join("") || '<div class="panel empty">No se han encontrado productos.</div>';
 
   $("catalog").querySelectorAll("[data-id]").forEach(el=>el.addEventListener("change",()=>{
@@ -385,6 +385,20 @@ function renderCatalog() {
     selected[el.dataset.add]=true;
     save();
     renderCatalog();
+  }));
+    $("catalog").querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    const id=Number(el.dataset.delete);
+    const product=products.find(p=>Number(p.id)===id);
+    if (!product) return;
+    if (!confirm(`¿Eliminar "${product.name}" del catálogo?`)) return;
+    products=products.filter(p=>Number(p.id)!==id);
+    delete selected[id];
+    delete checked[id];
+    save();
+    renderCatalog();
+    renderList();
   }));
 }
 

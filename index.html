@@ -360,7 +360,7 @@ function switchTab(which) {
 function renderCatalog() {
   const q = $("search").value.toLowerCase();
   $("catalog").innerHTML = categories.map(([cat,emoji])=>{
-    const items = products.filter(p=>p.cat===cat && p.name.toLowerCase().iconst items = products.filter(p=>p.cat===cat && p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"es",{sensitivity:"base"}));ncludes(q));
+    const items = products.filter(p=>p.cat===cat && p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"es",{sensitivity:"base"}));
     if (!items.length) return "";
     return `<div class="panel"><h2>${emoji} ${cat}</h2><div class="product-list">${items.map(p=>`<label class="product"><input type="checkbox" data-id="${p.id}" ${selected[p.id]?"checked":""}><span class="name">${esc(p.name)}</span><button class="soft" data-add="${p.id}">${selected[p.id]?"En lista":"Añadir"}</button></label>`).join("")}</div></div>`;
   }).join("") || '<div class="panel empty">No se han encontrado productos.</div>';
@@ -380,7 +380,7 @@ function renderCatalog() {
 }
 
 function renderList() {
-  const items = products.filter(p=>selected[p.id]).sort((a,b)=>a.name.localeCompare(b.name,"es",{sensitivity:"base"}));
+    const items = products.filter(p=>selected[p.id]).sort((a,b)=>a.name.localeCompare(b.name,"es",{sensitivity:"base"}));
   $("summary").textContent = `${items.length} productos`;
   $("shopping-list").innerHTML = items.length ? categories.map(([cat,emoji])=>{
     const group = items.filter(p=>p.cat===cat);
